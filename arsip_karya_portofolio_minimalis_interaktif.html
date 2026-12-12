@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arsip Karya — Portofolio Minimalis & Interaktif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        canvas: {
+                            light: '#FAFAFA',
+                            dark: '#0A0A0A'
+                        },
+                        surface: {
+                            light: '#F4F4F5',
+                            dark: '#141416'
+                        },
+                        hairline: {
+                            light: '#E4E4E7',
+                            dark: '#27272A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Transisi tema monokrom yang halus */
+        body {
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        /* Kartu karya dengan efek elevasi & skala gambar halus */
+        .work-card {
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.3s ease,
+                        box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .work-card:hover {
+            transform: translateY(-4px);
+        }
+        .work-card .artwork-inner {
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .work-card:hover .artwork-inner {
+            transform: scale(1.035);
+        }
+
+        /* Pratinjau melayang pada mode Daftar Indeks */
+        #floatingPreview {
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Animasi masuk item */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Custom scrollbar monokrom */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D4D4D8;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #27272A;
+        }
+    </style>
+</head>
+<body class="bg-canvas-light text-[#111111] dark:bg-canvas-dark dark:text-[#FAFAFA] font-sans antialiased selection:bg-[#111111] selection:text-white dark:selection:bg-white dark:selection:text-[#0A0A0A]">
+
+    <!-- ===================================================================== -->
+    <!-- HEADER MINIMALIS STICKY (LANGSUNG FOKUS KE KONTEN)                    -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-30 bg-canvas-light/85 dark:bg-canvas-dark/85 backdrop-blur-md border-b border-hairline-light dark:border-hairline-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Identitas Singkat & Status -->
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="#" onclick="resetFilters(); return false;" class="font-semibold tracking-tight text-base sm:text-lg truncate">
+                    Arsip.Karya
+                </a>
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-surface-light dark:bg-surface-dark text-[#71717A] dark:text-[#A1A1AA] border border-hairline-light dark:border-hairline-dark">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span id="totalCounter">06 Konten</span>
+                </span>
+            </div>
+
+            <!-- Kontrol Aksi Cepat: Pencarian, Mode Kelola, Tambah Konten, Tema -->
+            <div class="flex items-center gap-2">
+                <!-- Pencarian Ringkas -->
+                <div class="relative hidden md:block">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        oninput="handleSearch(this.value)"
+                        placeholder="Cari karya..."
+                        aria-label="Cari karya"
+                        class="w-44 focus:w-60 pl-8 pr-3 py-1.5 rounded-full text-xs bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark text-[#111111] dark:text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:border-[#111111] dark:focus:border-white transition-all duration-300"
+                    >
+                </div>
+
+                <!-- Tombol Toggle Mode Kelola (Edit / Hapus) -->
+                <button
+                    type="button"
+                    id="manageModeBtn"
+                    onclick="toggleManageMode()"
+                    title="Kelola, edit, atau hapus konten"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-hairline-light dark:border-hairline-dark text-[#71717A] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-white hover:border-[#111111] dark:hover:border-white transition-colors"
+                >
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Kelola</span>
+                </button>
+
+                <!-- Tombol Utama: Tambah Konten Baru -->
+                <button
+                    type="button"
+                    onclick="openEditorModal()"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#111111] text-white dark:bg-white dark:text-[#0A0A0A] hover:opacity-85 transition-opacity"
+                >
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>Tambah Konten</span>
+                </button>
+
+                <!-- Tombol Light / Dark Monochrome -->
+                <button
+                    type="button"
+                    onclick="toggleTheme()"
+                    aria-label="Ganti Tema Terang atau Gelap"
+                    class="w-8 h-8 rounded-full flex items-center justify-center border border-hairline-light dark:border-hairline-dark text-[#71717A] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-white transition-colors"
+                >
+                    <i data-lucide="moon" class="w-3.5 h-3.5 block dark:hidden"></i>
+                    <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- KONTEN UTAMA: FILTER & ETALASE KARYA LANGSUNG DI ATAS                 -->
+    <!-- ===================================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 sm:pt-10 pb-20">
+        <!-- Bilah Kontrol Kategori & Pengalih Tampilan (Grid vs Indeks) -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-8 border-b border-hairline-light dark:border-hairline-dark">
+            <!-- Filter Kategori -->
+            <div id="categoryTabs" role="tablist" aria-label="Filter Kategori" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+
+            <!-- Kontrol Kanan: Pencarian Mobile & Switcher Grid/List -->
+            <div class="flex items-center justify-between sm:justify-end gap-2.5">
+                <!-- Input Cari Khusus Mobile -->
+                <div class="relative flex-1 sm:hidden">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input
+                        type="text"
+                        id="searchInputMobile"
+                        oninput="handleSearch(this.value)"
+                        placeholder="Cari konten..."
+                        class="w-full pl-8 pr-3 py-1.5 rounded-full text-xs bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark focus:outline-none"
+                    >
+                </div>
+
+                <!-- View Switcher: Grid Galeri vs Daftar Indeks -->
+                <div class="inline-flex items-center p-1 rounded-full bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark shrink-0">
+                    <button
+                        type="button"
+                        id="viewGridBtn"
+                        onclick="setViewMode('grid')"
+                        aria-label="Tampilan Grid"
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-all bg-white dark:bg-[#27272A] text-[#111111] dark:text-white shadow-sm"
+                    >
+                        <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                        <span>Grid</span>
+                    </button>
+                    <button
+                        type="button"
+                        id="viewListBtn"
+                        onclick="setViewMode('list')"
+                        aria-label="Tampilan Daftar Indeks"
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-all text-[#71717A] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-white"
+                    >
+                        <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                        <span>Indeks</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Banner Info Saat Mode Kelola Aktif -->
+        <div id="manageBanner" class="hidden mb-6 px-4 py-3 rounded-2xl bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2 text-[#71717A] dark:text-[#A1A1AA]">
+                <i data-lucide="info" class="w-4 h-4 text-[#111111] dark:text-white"></i>
+                <span><strong class="text-[#111111] dark:text-white">Mode Kelola Aktif:</strong> Klik ikon edit atau hapus pada kartu konten mana pun. Data tersimpan otomatis di browser Anda.</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="resetDemoContent()" class="px-3 py-1 rounded-full border border-hairline-light dark:border-hairline-dark hover:border-[#111111] dark:hover:border-white transition-colors">
+                    Pulihkan Contoh Awal
+                </button>
+                <button type="button" onclick="toggleManageMode()" class="px-3 py-1 rounded-full bg-[#111111] text-white dark:bg-white dark:text-[#0A0A0A]">
+                    Selesai
+                </button>
+            </div>
+        </div>
+
+        <!-- Wadah Utama Karya (Grid atau Daftar Indeks) -->
+        <div id="contentContainer">
+            <!-- Di-render oleh JavaScript -->
+        </div>
+
+        <!-- State Kosong Jika Tidak Ada Hasil Pencarian -->
+        <div id="emptyState" class="hidden py-24 text-center">
+            <p class="font-mono text-xs text-[#71717A] uppercase tracking-widest mb-2">0 Hasil Ditemukan</p>
+            <p class="text-sm text-[#71717A] dark:text-[#A1A1AA] mb-5">Tidak ada konten yang cocok dengan kata kunci atau kategori ini.</p>
+            <button type="button" onclick="resetFilters()" class="px-4 py-2 rounded-full text-xs font-medium border border-hairline-light dark:border-hairline-dark hover:border-[#111111] dark:hover:border-white transition-colors">
+                Tampilkan Semua Konten
+            </button>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER SUPER RINGKAS (HANYA KONTAK CEPAT & NAVIGASI ATAS)             -->
+    <!-- ===================================================================== -->
+    <footer class="border-t border-hairline-light dark:border-hairline-dark py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#71717A] dark:text-[#A1A1AA]">
+            <div class="flex items-center gap-4">
+                <span class="font-mono">&copy; 2026 Arsip.Karya</span>
+                <span class="text-hairline-light dark:text-hairline-dark">|</span>
+                <button type="button" onclick="copyEmail()" class="inline-flex items-center gap-1.5 hover:text-[#111111] dark:hover:text-white transition-colors">
+                    <i data-lucide="copy" class="w-3 h-3"></i>
+                    <span>halo@arsipkarya.id</span>
+                </button>
+            </div>
+            <div class="flex items-center gap-5">
+                <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="hover:text-[#111111] dark:hover:text-white transition-colors">GitHub</a>
+                <a href="https://behance.net" target="_blank" rel="noopener noreferrer" class="hover:text-[#111111] dark:hover:text-white transition-colors">Behance</a>
+                <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="font-mono hover:text-[#111111] dark:hover:text-white transition-colors">Ke Atas &uarr;</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- PRATINJAU MELAYANG SAAT HOVER DI MODE INDEKS (DESKTOP)                -->
+    <!-- ===================================================================== -->
+    <div id="floatingPreview" class="fixed top-0 left-0 z-40 hidden lg:block opacity-0 w-72 h-48 rounded-2xl overflow-hidden border border-hairline-light dark:border-hairline-dark bg-white dark:bg-[#141416] shadow-2xl">
+        <div id="floatingPreviewInner" class="w-full h-full"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL VIEWER DETAIL KONTEN (LIGHTBOX INTERAKTIF + PREV/NEXT)          -->
+    <!-- ===================================================================== -->
+    <div id="detailModal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm">
+        <div class="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#121214] border border-hairline-light dark:border-hairline-dark shadow-2xl">
+            <!-- Header Modal dengan Navigasi Prev/Next & Tutup -->
+            <div class="sticky top-0 z-10 px-6 py-4 bg-white/90 dark:bg-[#121214]/90 backdrop-blur-md border-b border-hairline-light dark:border-hairline-dark flex items-center justify-between gap-4">
+                <div class="flex items-center gap-2 font-mono text-xs text-[#71717A] dark:text-[#A1A1AA]">
+                    <span id="modalIndexBadge">01 / 06</span>
+                    <span>&bull;</span>
+                    <span id="modalCategoryBadge">Web & Sistem</span>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="navigateModal(-1)" title="Konten Sebelumnya (Panah Kiri)" class="w-8 h-8 rounded-full border border-hairline-light dark:border-hairline-dark flex items-center justify-center hover:bg-surface-light dark:hover:bg-surface-dark transition-colors">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="navigateModal(1)" title="Konten Berikutnya (Panah Kanan)" class="w-8 h-8 rounded-full border border-hairline-light dark:border-hairline-dark flex items-center justify-center hover:bg-surface-light dark:hover:bg-surface-dark transition-colors">
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="closeDetailModal()" title="Tutup (Esc)" class="ml-1 w-8 h-8 rounded-full bg-surface-light dark:bg-surface-dark flex items-center justify-center hover:opacity-75 transition-opacity">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Isi Konten Modal -->
+            <div id="detailModalBody" class="p-6 sm:p-8">
+                <!-- Diisi oleh JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL TAMBAH / EDIT KONTEN (AGAR USER BEBAS MENAMBAH KARYA APAPUN)    -->
+    <!-- ===================================================================== -->
+    <div id="editorModal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm">
+        <div class="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#121214] border border-hairline-light dark:border-hairline-dark p-6 sm:p-7 shadow-2xl">
+            <div class="flex items-center justify-between pb-4 mb-5 border-b border-hairline-light dark:border-hairline-dark">
+                <h2 id="editorModalTitle" class="text-base font-semibold">Tambah Konten Baru</h2>
+                <button type="button" onclick="closeEditorModal()" class="w-8 h-8 rounded-full bg-surface-light dark:bg-surface-dark flex items-center justify-center hover:opacity-75">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="contentForm" onsubmit="saveContentItem(event)" class="space-y-4">
+                <input type="hidden" id="editItemId">
+
+                <div>
+                    <label for="itemTitle" class="block text-xs font-medium text-[#71717A] dark:text-[#A1A1AA] mb-1.5">Judul Karya / Konten *</label>
+                    <input type="text" id="itemTitle" required placeholder="Contoh: Sistem Desain Monokrom v2" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark text-sm focus:outline-none focus:border-[#111111] dark:focus:border-white">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="itemCategory" class="block text-xs font-medium text-[#71717A] dark:text-[#A1A1AA] mb-1.5">Kategori</label>
+                        <select id="itemCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark text-sm focus:outline-none">
+                            <option value="Web & Sistem">Web & Sistem</option>
+                            <option value="Visual & Brand">Visual & Brand</option>
+                            <option value="Eksperimen">Eksperimen</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="itemYear" class="block text-xs font-medium text-[#71717A] dark:text-[#A1A1AA] mb-1.5">Tahun</label>
+                        <input type="text" id="itemYear" value="2026" maxlength="4" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark text-sm font-mono focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="itemSummary" class="block text-xs font-medium text-[#71717A] dark:text-[#A1A1AA] mb-1.5">Deskripsi Singkat *</label>
+                    <textarea id="itemSummary" rows="3" required placeholder="Jelaskan secara ringkas apa yang Anda buat..." class="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark text-sm focus:outline-none focus:border-[#111111] dark:focus:border-white"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="itemVisualStyle" class="block text-xs font-medium text-[#71717A] dark:text-[#A1A1AA] mb-1.5">Sampul Visual Otomatis</label>
+                        <select id="itemVisualStyle" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark text-sm focus:outline-none">
+                            <option value="grid-bauhaus">Geometri Minimalis</option>
+                            <option value="kinetic-type">Tipografi Kinetik</option>
+                            <option value="ui-wireframe">Antarmuka & Grid</option>
+                            <option value="radial-wave">Gelombang Radial</option>
+                            <option value="editorial-card">Kartu Editorial</option>
+                            <option value="mono-arch">Arsitektur Monokrom</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="itemTags" class="block text-xs font-medium text-[#71717A] dark:text-[#A1A1AA] mb-1.5">Tag (pisahkan koma)</label>
+                        <input type="text" id="itemTags" placeholder="UI/UX, Figma, Web" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark text-sm focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="itemImageUrl" class="block text-xs font-medium text-[#71717A] dark:text-[#A1A1AA] mb-1.5">URL Gambar (Opsional)</label>
+                        <input type="url" id="itemImageUrl" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark text-sm focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="itemLink" class="block text-xs font-medium text-[#71717A] dark:text-[#A1A1AA] mb-1.5">Tautan Proyek (Opsional)</label>
+                        <input type="url" id="itemLink" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark text-sm focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeEditorModal()" class="px-4 py-2 rounded-full text-xs font-medium border border-hairline-light dark:border-hairline-dark hover:bg-surface-light dark:hover:bg-surface-dark">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-full text-xs font-medium bg-[#111111] text-white dark:bg-white dark:text-[#0A0A0A] hover:opacity-85">
+                        Simpan Konten
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi Ringkas -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+        <div class="px-4 py-2.5 rounded-full bg-[#111111] text-white dark:bg-white dark:text-[#0A0A0A] text-xs font-medium shadow-lg flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="toastMessage">Tersimpan</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LOGIKA INTERAKTIF JAVASCRIPT                                          -->
+    <!-- ===================================================================== -->
+    <script>
+        const STORAGE_KEY = 'arsip_karya_minimal_v1';
+
+        const INITIAL_ITEMS = [
+            {
+                id: 'karya-01',
+                title: 'Kinetik Grid — Sistem Tipografi Modular',
+                category: 'Visual & Brand',
+                year: '2026',
+                summary: 'Eksplorasi grid Swiss 12-kolom dan sistem identitas visual monokrom untuk pameran arsitektur kontemporer.',
+                visualStyle: 'grid-bauhaus',
+                imageUrl: '',
+                link: 'https://behance.net',
+                tags: ['Identitas', 'Grid Swiss', 'Tipografi']
+            },
+            {
+                id: 'karya-02',
+                title: 'Monolith UI — Komponen Antarmuka Minimal',
+                category: 'Web & Sistem',
+                year: '2026',
+                summary: 'Pustaka komponen antarmuka berbasis token monokrom dengan fokus pada kecepatan akses dan keterbacaan tinggi.',
+                visualStyle: 'ui-wireframe',
+                imageUrl: '',
+                link: 'https://github.com',
+                tags: ['Design System', 'Frontend', 'Aksesibilitas']
+            },
+            {
+                id: 'karya-03',
+                title: 'Resonansi — Visualisasi Gelombang Audio',
+                category: 'Eksperimen',
+                year: '2026',
+                summary: 'Eksperimen grafis generatif yang menerjemahkan frekuensi suara ambient menjadi pola garis konsentris interaktif.',
+                visualStyle: 'radial-wave',
+                imageUrl: '',
+                link: '',
+                tags: ['Generative', 'SVG', 'Interaktif']
+            },
+            {
+                id: 'karya-04',
+                title: 'Ruang Hening — Buku Katalog & Editorial',
+                category: 'Visual & Brand',
+                year: '2025',
+                summary: 'Tata letak publikasi cetak dan digital 160 halaman dengan proporsi ruang kosong yang tenang dan presisi.',
+                visualStyle: 'editorial-card',
+                imageUrl: '',
+                link: '',
+                tags: ['Editorial', 'Layout', 'Print']
+            },
+            {
+                id: 'karya-05',
+                title: 'Arus Kerja — Dashboard Produktivitas Ringan',
+                category: 'Web & Sistem',
+                year: '2025',
+                summary: 'Aplikasi pencatat progres harian tanpa distraksi dengan pintasan keyboard penuh dan penyimpanan lokal.',
+                visualStyle: 'mono-arch',
+                imageUrl: '',
+                link: '',
+                tags: ['Web App', 'Minimalis', 'UX']
+            },
+            {
+                id: 'karya-06',
+                title: 'Bentuk & Aksara — Poster Eksperimental',
+                category: 'Eksperimen',
+                year: '2025',
+                summary: 'Seri poster tipografi eksperimental yang memadukan kontras hitam-putih tajam dengan ritme geometris.',
+                visualStyle: 'kinetic-type',
+                imageUrl: '',
+                link: '',
+                tags: ['Poster', 'Tipografi', 'Monokrom']
+            }
+        ];
+
+        const CATEGORIES = ['Semua', 'Web & Sistem', 'Visual & Brand', 'Eksperimen'];
+
+        let items = [];
+        let activeCategory = 'Semua';
+        let searchQuery = '';
+        let viewMode = 'grid'; // 'grid' atau 'list'
+        let isManageMode = false;
+        let currentModalItemId = null;
+
+        // Inisialisasi Aplikasi
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadItems();
+            renderCategoryTabs();
+            renderContent();
+            setupFloatingPreview();
+            setupKeyboardNavigation();
+            lucide.createIcons();
+        });
+
+        // ==========================================
+        // 1. TEMA TERANG / GELAP MONOKROM
+        // ==========================================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('arsip_theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('arsip_theme', isDark ? 'dark' : 'light');
+        }
+
+        // ==========================================
+        // 2. PENYIMPANAN DATA LOKAL (LOCALSTORAGE)
+        // ==========================================
+        function loadItems() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                items = raw ? JSON.parse(raw) : [...INITIAL_ITEMS];
+                if (!raw) saveItemsToStorage();
+            } catch (e) {
+                items = [...INITIAL_ITEMS];
+            }
+        }
+
+        function saveItemsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+            } catch (e) {
+                console.warn('Gagal menyimpan ke localStorage', e);
+            }
+        }
+
+        function resetDemoContent() {
+            items = [...INITIAL_ITEMS];
+            saveItemsToStorage();
+            renderContent();
+            showToast('Konten contoh awal dipulihkan');
+        }
+
+        // ==========================================
+        // 3. GENERATOR SAMPUL VISUAL MONOKROM SVG
+        // ==========================================
+        function getArtworkHTML(item, large = false) {
+            if (item.imageUrl && item.imageUrl.trim() !== '') {
+                return `
+                    <img
+                        src="${item.imageUrl}"
+                        alt="${item.title}"
+                        onerror="this.onerror=null; this.src='https://placehold.co/800x600/18181B/FAFAFA?text=${encodeURIComponent(item.title)}';"
+                        class="artwork-inner w-full h-full object-cover"
+                    >
+                `;
+            }
+
+            const scaleClass = large ? 'scale-110' : '';
+            switch (item.visualStyle) {
+                case 'grid-bauhaus':
+                    return `
+                        <div class="artwork-inner w-full h-full bg-[#F4F4F5] dark:bg-[#161618] flex items-center justify-center p-6">
+                            <svg viewBox="0 0 240 180" class="w-full h-full max-w-[240px] ${scaleClass}" fill="none">
+                                <rect x="20" y="20" width="90" height="140" class="fill-[#111111] dark:fill-[#FAFAFA]"/>
+                                <circle cx="165" cy="65" r="45" class="stroke-[#111111] dark:stroke-[#FAFAFA]" stroke-width="2"/>
+                                <path d="M120 160C120 135.147 140.147 115 165 115C189.853 115 210 135.147 210 160H120Z" class="fill-[#71717A] dark:fill-[#52525B]"/>
+                            </svg>
+                        </div>
+                    `;
+                case 'ui-wireframe':
+                    return `
+                        <div class="artwork-inner w-full h-full bg-[#F4F4F5] dark:bg-[#161618] flex items-center justify-center p-6">
+                            <div class="w-56 rounded-xl bg-white dark:bg-[#0A0A0A] border border-[#E4E4E7] dark:border-[#27272A] p-4 shadow-sm ${scaleClass}">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="flex gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-[#111111] dark:bg-white"></span>
+                                        <span class="w-2 h-2 rounded-full bg-[#D4D4D8] dark:bg-[#3F3F46]"></span>
+                                    </div>
+                                    <span class="font-mono text-[9px] text-[#71717A]">v2.0</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 mb-3">
+                                    <div class="h-12 rounded-lg bg-[#111111] dark:bg-white"></div>
+                                    <div class="h-12 rounded-lg bg-[#F4F4F5] dark:bg-[#18181B] col-span-2"></div>
+                                </div>
+                                <div class="space-y-1.5">
+                                    <div class="h-1.5 w-full rounded bg-[#E4E4E7] dark:bg-[#27272A]"></div>
+                                    <div class="h-1.5 w-2/3 rounded bg-[#E4E4E7] dark:bg-[#27272A]"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                case 'radial-wave':
+                    return `
+                        <div class="artwork-inner w-full h-full bg-[#111111] dark:bg-[#161618] flex items-center justify-center p-6">
+                            <svg viewBox="0 0 200 200" class="w-40 h-40 ${scaleClass}" fill="none">
+                                <circle cx="100" cy="100" r="82" stroke="#FAFAFA" stroke-opacity="0.18" stroke-width="1"/>
+                                <circle cx="100" cy="100" r="64" stroke="#FAFAFA" stroke-opacity="0.32" stroke-width="1"/>
+                                <circle cx="100" cy="100" r="46" stroke="#FAFAFA" stroke-opacity="0.55" stroke-width="1.2"/>
+                                <circle cx="100" cy="100" r="28" stroke="#FAFAFA" stroke-opacity="0.85" stroke-width="1.5"/>
+                                <circle cx="100" cy="100" r="8" fill="#FAFAFA"/>
+                            </svg>
+                        </div>
+                    `;
+                case 'editorial-card':
+                    return `
+                        <div class="artwork-inner w-full h-full bg-[#F4F4F5] dark:bg-[#161618] flex items-center justify-center p-6">
+                            <div class="w-44 h-48 bg-white dark:bg-[#0A0A0A] border border-[#E4E4E7] dark:border-[#27272A] p-4 flex flex-col justify-between ${scaleClass}">
+                                <div class="flex justify-between font-mono text-[8px] text-[#71717A]">
+                                    <span>INDEKS</span>
+                                    <span>04</span>
+                                </div>
+                                <div>
+                                    <div class="w-8 h-[2px] bg-[#111111] dark:bg-white mb-2"></div>
+                                    <p class="text-sm font-semibold tracking-tight leading-tight">Ruang &amp; Bentuk</p>
+                                </div>
+                                <div class="grid grid-cols-4 gap-1 pt-2 border-t border-[#E4E4E7] dark:border-[#27272A]">
+                                    <span class="h-4 bg-[#111111] dark:bg-white"></span>
+                                    <span class="h-4 bg-[#D4D4D8] dark:bg-[#3F3F46]"></span>
+                                    <span class="h-4 bg-[#E4E4E7] dark:bg-[#27272A]"></span>
+                                    <span class="h-4 bg-[#F4F4F5] dark:bg-[#18181B]"></span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                case 'mono-arch':
+                    return `
+                        <div class="artwork-inner w-full h-full bg-[#F4F4F5] dark:bg-[#161618] flex items-center justify-center p-6">
+                            <svg viewBox="0 0 220 160" class="w-full h-full max-w-[220px] ${scaleClass}" fill="none">
+                                <path d="M30 140V80C30 46.8629 56.8629 20 90 20C123.137 20 150 46.8629 150 80V140H30Z" class="stroke-[#111111] dark:stroke-[#FAFAFA]" stroke-width="2"/>
+                                <path d="M70 140V95C70 72.9086 87.9086 55 110 55C132.091 55 150 72.9086 150 95V140H70Z" class="fill-[#111111] dark:fill-[#FAFAFA]"/>
+                                <line x1="15" y1="140" x2="205" y2="140" class="stroke-[#111111] dark:stroke-[#FAFAFA]" stroke-width="2"/>
+                            </svg>
+                        </div>
+                    `;
+                default: // kinetic-type
+                    return `
+                        <div class="artwork-inner w-full h-full bg-[#111111] dark:bg-[#161618] text-white flex flex-col justify-between p-6">
+                            <div class="flex justify-between font-mono text-[9px] text-white/50">
+                                <span>SPECIMEN</span>
+                                <span>AA—ZZ</span>
+                            </div>
+                            <div class="my-auto">
+                                <p class="text-3xl font-bold tracking-tighter leading-none">Aa Bb</p>
+                                <p class="text-3xl font-light tracking-tighter leading-none text-white/60 mt-1">01 23</p>
+                            </div>
+                            <div class="h-[1px] w-full bg-white/20"></div>
+                        </div>
+                    `;
+            }
+        }
+
+        // ==========================================
+        // 4. FILTER, PENCARIAN & RENDER KONTEN
+        // ==========================================
+        function getFilteredItems() {
+            return items.filter(item => {
+                const matchCat = activeCategory === 'Semua' || item.category === activeCategory;
+                const q = searchQuery.toLowerCase().trim();
+                const matchQuery = !q ||
+                    item.title.toLowerCase().includes(q) ||
+                    item.summary.toLowerCase().includes(q) ||
+                    item.category.toLowerCase().includes(q) ||
+                    (item.tags && item.tags.some(t => t.toLowerCase().includes(q)));
+                return matchCat && matchQuery;
+            });
+        }
+
+        function renderCategoryTabs() {
+            const container = document.getElementById('categoryTabs');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const active = activeCategory === cat;
+                return `
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected="${active}"
+                        onclick="setCategory('${cat}')"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
+                            active
+                                ? 'bg-[#111111] text-white dark:bg-white dark:text-[#0A0A0A]'
+                                : 'text-[#71717A] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-white hover:bg-surface-light dark:hover:bg-surface-dark'
+                        }"
+                    >
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setCategory(cat) {
+            activeCategory = cat;
+            renderCategoryTabs();
+            renderContent();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val;
+            const desktopInput = document.getElementById('searchInput');
+            const mobileInput = document.getElementById('searchInputMobile');
+            if (desktopInput && desktopInput.value !== val) desktopInput.value = val;
+            if (mobileInput && mobileInput.value !== val) mobileInput.value = val;
+            renderContent();
+        }
+
+        function resetFilters() {
+            activeCategory = 'Semua';
+            searchQuery = '';
+            const desktopInput = document.getElementById('searchInput');
+            const mobileInput = document.getElementById('searchInputMobile');
+            if (desktopInput) desktopInput.value = '';
+            if (mobileInput) mobileInput.value = '';
+            renderCategoryTabs();
+            renderContent();
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            const gridBtn = document.getElementById('viewGridBtn');
+            const listBtn = document.getElementById('viewListBtn');
+
+            const activeClasses = ['bg-white', 'dark:bg-[#27272A]', 'text-[#111111]', 'dark:text-white', 'shadow-sm'];
+            const inactiveClasses = ['text-[#71717A]', 'dark:text-[#A1A1AA]'];
+
+            if (mode === 'grid') {
+                gridBtn.classList.add(...activeClasses);
+                gridBtn.classList.remove(...inactiveClasses);
+                listBtn.classList.remove(...activeClasses);
+                listBtn.classList.add(...inactiveClasses);
+            } else {
+                listBtn.classList.add(...activeClasses);
+                listBtn.classList.remove(...inactiveClasses);
+                gridBtn.classList.remove(...activeClasses);
+                gridBtn.classList.add(...inactiveClasses);
+            }
+            renderContent();
+        }
+
+        function renderContent() {
+            const container = document.getElementById('contentContainer');
+            const emptyState = document.getElementById('emptyState');
+            const counter = document.getElementById('totalCounter');
+            const filtered = getFilteredItems();
+
+            counter.textContent = `${String(filtered.length).padStart(2, '0')} Konten`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            if (viewMode === 'grid') {
+                container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7';
+                container.innerHTML = filtered.map((item, idx) => `
+                    <article
+                        onclick="openDetailModal('${item.id}')"
+                        style="animation-delay: ${idx * 45}ms"
+                        class="work-card animate-fade-up group cursor-pointer rounded-2xl bg-white dark:bg-[#111113] border border-hairline-light dark:border-hairline-dark hover:border-[#111111]/40 dark:hover:border-white/40 overflow-hidden flex flex-col justify-between"
+                    >
+                        <div>
+                            <!-- Visual Sampul -->
+                            <div class="aspect-[4/3] w-full overflow-hidden relative border-b border-hairline-light dark:border-hairline-dark">
+                                ${getArtworkHTML(item)}
+                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#0A0A0A]/85 backdrop-blur-sm font-mono text-[10px] text-[#111111] dark:text-white border border-hairline-light dark:border-hairline-dark">
+                                    ${String(idx + 1).padStart(2, '0')}
+                                </span>
+
+                                ${isManageMode ? `
+                                    <div onclick="event.stopPropagation()" class="absolute top-3 right-3 flex items-center gap-1.5">
+                                        <button type="button" onclick="openEditorModal('${item.id}')" title="Edit Konten" class="w-8 h-8 rounded-full bg-white dark:bg-[#18181B] border border-hairline-light dark:border-hairline-dark flex items-center justify-center hover:scale-105 transition-transform shadow-sm">
+                                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                        <button type="button" onclick="deleteContentItem('${item.id}')" title="Hapus Konten" class="w-8 h-8 rounded-full bg-white dark:bg-[#18181B] text-red-600 border border-hairline-light dark:border-hairline-dark flex items-center justify-center hover:scale-105 transition-transform shadow-sm">
+                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                ` : `
+                                    <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 absolute top-3 right-3 w-8 h-8 rounded-full bg-[#111111] text-white dark:bg-white dark:text-[#0A0A0A] flex items-center justify-center">
+                                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                                    </span>
+                                `}
+                            </div>
+
+                            <!-- Metadata & Judul -->
+                            <div class="p-5">
+                                <div class="flex items-center justify-between text-[11px] font-mono text-[#71717A] dark:text-[#A1A1AA] mb-2">
+                                    <span>${item.category}</span>
+                                    <span>${item.year}</span>
+                                </div>
+                                <h3 class="font-semibold text-base sm:text-[17px] tracking-tight leading-snug mb-2 group-hover:underline underline-offset-4">
+                                    ${item.title}
+                                </h3>
+                                <p class="text-xs sm:text-sm text-[#71717A] dark:text-[#A1A1AA] leading-relaxed line-clamp-2">
+                                    ${item.summary}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Tag Ringkas -->
+                        <div class="px-5 pb-4 pt-2 flex flex-wrap gap-1.5">
+                            ${(item.tags || []).slice(0, 3).map(tag => `
+                                <span class="px-2 py-0.5 rounded-md bg-surface-light dark:bg-surface-dark font-mono text-[10px] text-[#71717A] dark:text-[#A1A1AA]">
+                                    ${tag}
+                                </span>
+                            `).join('')}
+                        </div>
+                    </article>
+                `).join('');
+            } else {
+                // Tampilan Daftar Indeks Interaktif dengan Pratinjau Melayang
+                container.className = 'divide-y divide-hairline-light dark:divide-hairline-dark border-y border-hairline-light dark:border-hairline-dark';
+                container.innerHTML = filtered.map((item, idx) => `
+                    <div
+                        onclick="openDetailModal('${item.id}')"
+                        onmouseenter="showFloatingPreview('${item.id}')"
+                        onmouseleave="hideFloatingPreview()"
+                        class="group cursor-pointer py-4 sm:py-5 px-2 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-light/70 dark:hover:bg-surface-dark/70 transition-colors"
+                    >
+                        <div class="flex items-baseline gap-4 sm:gap-6 min-w-0">
+                            <span class="font-mono text-xs text-[#71717A] dark:text-[#A1A1AA] shrink-0">
+                                ${String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <div class="min-w-0">
+                                <h3 class="font-medium text-sm sm:text-base truncate group-hover:translate-x-1 transition-transform">
+                                    ${item.title}
+                                </h3>
+                                <p class="text-xs text-[#71717A] dark:text-[#A1A1AA] truncate sm:hidden mt-0.5">
+                                    ${item.category} &bull; ${item.year}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-end gap-6 shrink-0 pl-8 sm:pl-0">
+                            <span class="hidden sm:inline-block font-mono text-xs text-[#71717A] dark:text-[#A1A1AA]">
+                                ${item.category}
+                            </span>
+                            <span class="hidden md:inline-block font-mono text-xs text-[#71717A] dark:text-[#A1A1AA]">
+                                ${item.year}
+                            </span>
+
+                            ${isManageMode ? `
+                                <div onclick="event.stopPropagation()" class="flex items-center gap-1.5">
+                                    <button type="button" onclick="openEditorModal('${item.id}')" class="p-1.5 rounded-lg border border-hairline-light dark:border-hairline-dark hover:bg-white dark:hover:bg-black">
+                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button type="button" onclick="deleteContentItem('${item.id}')" class="p-1.5 rounded-lg border border-hairline-light dark:border-hairline-dark text-red-600 hover:bg-white dark:hover:bg-black">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            ` : `
+                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#71717A] group-hover:text-[#111111] dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"></i>
+                            `}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 5. PRATINJAU MELAYANG PADA MODE INDEKS
+        // ==========================================
+        function setupFloatingPreview() {
+            const preview = document.getElementById('floatingPreview');
+            window.addEventListener('mousemove', (e) => {
+                if (viewMode !== 'list' || preview.classList.contains('opacity-0')) return;
+                const x = Math.min(e.clientX + 24, window.innerWidth - 310);
+                const y = Math.min(e.clientY - 90, window.innerHeight - 210);
+                preview.style.transform = `translate3d(${Math.max(16, x)}px, ${Math.max(16, y)}px, 0)`;
+            }, { passive: true });
+        }
+
+        function showFloatingPreview(itemId) {
+            if (viewMode !== 'list') return;
+            const item = items.find(i => i.id === itemId);
+            if (!item) return;
+
+            const preview = document.getElementById('floatingPreview');
+            const inner = document.getElementById('floatingPreviewInner');
+            inner.innerHTML = getArtworkHTML(item);
+            preview.classList.remove('opacity-0');
+            preview.classList.add('opacity-100');
+        }
+
+        function hideFloatingPreview() {
+            const preview = document.getElementById('floatingPreview');
+            preview.classList.add('opacity-0');
+            preview.classList.remove('opacity-100');
+        }
+
+        // ==========================================
+        // 6. LIGHTBOX DETAIL KONTEN + PREV/NEXT
+        // ==========================================
+        function openDetailModal(itemId) {
+            const filtered = getFilteredItems();
+            const index = filtered.findIndex(i => i.id === itemId);
+            if (index === -1) return;
+
+            currentModalItemId = itemId;
+            const item = filtered[index];
+
+            document.getElementById('modalIndexBadge').textContent = `${String(index + 1).padStart(2, '0')} / ${String(filtered.length).padStart(2, '0')}`;
+            document.getElementById('modalCategoryBadge').textContent = `${item.category} • ${item.year}`;
+
+            document.getElementById('detailModalBody').innerHTML = `
+                <div class="aspect-[16/10] w-full rounded-2xl overflow-hidden border border-hairline-light dark:border-hairline-dark mb-6">
+                    ${getArtworkHTML(item, true)}
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
+                    <h2 class="text-xl sm:text-2xl font-semibold tracking-tight">${item.title}</h2>
+                    ${item.link ? `
+                        <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium bg-[#111111] text-white dark:bg-white dark:text-[#0A0A0A] hover:opacity-85 transition-opacity shrink-0">
+                            <span>Buka Tautan</span>
+                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                    ` : ''}
+                </div>
+
+                <p class="text-sm sm:text-base text-[#71717A] dark:text-[#A1A1AA] leading-relaxed mb-6">
+                    ${item.summary}
+                </p>
+
+                <div class="pt-4 border-t border-hairline-light dark:border-hairline-dark flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-1.5">
+                        ${(item.tags || []).map(tag => `
+                            <span class="px-2.5 py-1 rounded-full bg-surface-light dark:bg-surface-dark font-mono text-xs text-[#71717A] dark:text-[#A1A1AA]">
+                                #${tag}
+                            </span>
+                        `).join('')}
+                    </div>
+
+                    <button type="button" onclick="closeDetailModal(); openEditorModal('${item.id}');" class="text-xs font-mono text-[#71717A] hover:text-[#111111] dark:hover:text-white underline underline-offset-4">
+                        Edit Konten Ini
+                    </button>
+                </div>
+            `;
+
+            const modal = document.getElementById('detailModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function navigateModal(direction) {
+            if (!currentModalItemId) return;
+            const filtered = getFilteredItems();
+            const idx = filtered.findIndex(i => i.id === currentModalItemId);
+            if (idx === -1) return;
+
+            const nextIdx = (idx + direction + filtered.length) % filtered.length;
+            openDetailModal(filtered[nextIdx].id);
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detailModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            currentModalItemId = null;
+            document.body.style.overflow = '';
+        }
+
+        // ==========================================
+        // 7. TAMBAH, EDIT & HAPUS KONTEN (CRUD)
+        // ==========================================
+        function toggleManageMode() {
+            isManageMode = !isManageMode;
+            const btn = document.getElementById('manageModeBtn');
+            const banner = document.getElementById('manageBanner');
+
+            if (isManageMode) {
+                btn.classList.add('bg-[#111111]', 'text-white', 'dark:bg-white', 'dark:text-[#0A0A0A]');
+                banner.classList.remove('hidden');
+            } else {
+                btn.classList.remove('bg-[#111111]', 'text-white', 'dark:bg-white', 'dark:text-[#0A0A0A]');
+                banner.classList.add('hidden');
+            }
+            renderContent();
+        }
+
+        function openEditorModal(editId = null) {
+            const modal = document.getElementById('editorModal');
+            const form = document.getElementById('contentForm');
+            const titleEl = document.getElementById('editorModalTitle');
+
+            form.reset();
+            document.getElementById('editItemId').value = '';
+
+            if (editId) {
+                const item = items.find(i => i.id === editId);
+                if (item) {
+                    titleEl.textContent = 'Edit Konten';
+                    document.getElementById('editItemId').value = item.id;
+                    document.getElementById('itemTitle').value = item.title;
+                    document.getElementById('itemCategory').value = item.category;
+                    document.getElementById('itemYear').value = item.year;
+                    document.getElementById('itemSummary').value = item.summary;
+                    document.getElementById('itemVisualStyle').value = item.visualStyle || 'grid-bauhaus';
+                    document.getElementById('itemTags').value = (item.tags || []).join(', ');
+                    document.getElementById('itemImageUrl').value = item.imageUrl || '';
+                    document.getElementById('itemLink').value = item.link || '';
+                }
+            } else {
+                titleEl.textContent = 'Tambah Konten Baru';
+                document.getElementById('itemYear').value = new Date().getFullYear();
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeEditorModal() {
+            const modal = document.getElementById('editorModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function saveContentItem(event) {
+            event.preventDefault();
+
+            const editId = document.getElementById('editItemId').value;
+            const tagsRaw = document.getElementById('itemTags').value;
+            const parsedTags = tagsRaw
+                .split(',')
+                .map(t => t.trim())
+                .filter(Boolean);
+
+            const payload = {
+                id: editId || 'karya-' + Date.now(),
+                title: document.getElementById('itemTitle').value.trim(),
+                category: document.getElementById('itemCategory').value,
+                year: document.getElementById('itemYear').value.trim() || '2026',
+                summary: document.getElementById('itemSummary').value.trim(),
+                visualStyle: document.getElementById('itemVisualStyle').value,
+                imageUrl: document.getElementById('itemImageUrl').value.trim(),
+                link: document.getElementById('itemLink').value.trim(),
+                tags: parsedTags.length ? parsedTags : ['Karya']
+            };
+
+            if (editId) {
+                const idx = items.findIndex(i => i.id === editId);
+                if (idx !== -1) items[idx] = payload;
+                showToast('Perubahan konten disimpan');
+            } else {
+                items.unshift(payload);
+                showToast('Konten baru ditambahkan ke galeri');
+            }
+
+            saveItemsToStorage();
+            closeEditorModal();
+            renderContent();
+        }
+
+        function deleteContentItem(id) {
+            items = items.filter(i => i.id !== id);
+            saveItemsToStorage();
+            renderContent();
+            showToast('Konten dihapus');
+        }
+
+        // ==========================================
+        // 8. UTILITAS & PINTASAN KEYBOARD
+        // ==========================================
+        function setupKeyboardNavigation() {
+            document.getElementById('detailModal').addEventListener('click', (e) => {
+                if (e.target.id === 'detailModal') closeDetailModal();
+            });
+            document.getElementById('editorModal').addEventListener('click', (e) => {
+                if (e.target.id === 'editorModal') closeEditorModal();
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeDetailModal();
+                    closeEditorModal();
+                } else if (currentModalItemId && e.key === 'ArrowRight') {
+                    navigateModal(1);
+                } else if (currentModalItemId && e.key === 'ArrowLeft') {
+                    navigateModal(-1);
+                }
+            });
+        }
+
+        function copyEmail() {
+            const temp = document.createElement('textarea');
+            temp.value = 'halo@arsipkarya.id';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Email disalin: halo@arsipkarya.id');
+            } catch (e) {
+                showToast('halo@arsipkarya.id');
+            }
+            document.body.removeChild(temp);
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
